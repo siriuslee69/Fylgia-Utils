@@ -1,6 +1,27 @@
 # Progress
 
-Commit Message: auto_thread: the process lock starts with a value, release reads as the step it is
+Commit Message: intake: Bounded, Who, Admitted and the address reader (moved from Bifrost); BORDERS and TODO
+
+## 2026-11-19 (evening) `src/protocols/intake`
+
+Why: Nebel's docs/attack_classes.md groups 108 attack rows into eight habits; the three biggest
+(a number from outside sizes something; work before proof; checked one way, used another) are
+fixed by types that only a checking routine can make. Four repos need the same ones, so they
+live in the lowest piece they all import (WORKFLOW 2, question 4).
+
+```text
+  file           what                                                         tests
+  -------------  -----------------------------------------------------------  ---------------------
+  address.nim    IPv4/IPv6 reader, `::ffff:` folding, hostGroupKey            test_intake_address (12)
+                 (moved from Bifrost relay/restriction_address.nim)
+  bounded.nim    Limit, Bounded, bounded(), boundedSeq/String, `for i in b`   test_intake (5)
+  who.nim        Who: whoOfAddress (an IPv6 /64 is one), whoOfKey             test_intake (4)
+  admitted.nim   Proof, Admitted, admit() (tag "door"), atLeast               test_intake (1)
+  (compiler)     Bounded(n: 5), Who(key: ..), Admitted(..) do not compile     test_intake "refused"
+```
+
+Not here yet: `Budget` (TODO: written with its first user, so the shape comes from a real call).
+Examples: examples/intake_decoder.nim (run: honest list read, 65535 entries refused).
 
 Features (Planned):
 - More reusable validation presets for additional app types.

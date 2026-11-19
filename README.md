@@ -76,6 +76,40 @@ spread over 32 threads fail with `Bad file descriptor` or hang for good.
 `execCmdShared(command)` gives the same answer and lets one program
 through at a time; the work around it stays parallel.
 
+## ⟢ Intake: what a stranger sent, after it was checked 🚪
+
+Four repos read bytes that strangers wrote (Bifrost, Nebel, Fjord, Torii). 55 of the 108
+attack rows in Nebel's `docs/attack_catalog.md` came down to three habits, so the habit is
+fixed once, here, in four small types. Each can only be made by one checking routine; the
+compiler refuses to build one by hand (`evaluation/tests/test_intake.nim`, "refused").
+
+```text
+  type       made by                    what it says                              example use
+  ---------  -------------------------  ----------------------------------------  -----------------------------
+  Bounded    bounded(x, limit)          this outside number is inside its NAMED   newSeq, a loop, a timer
+                                        limit
+  Who        whoOfAddress / whoOfKey    one name for one sender, however written  every table of limits or trust
+  Admitted   admit(who, proof, nowMs)   this sender passed a proof, which one      any routine that changes a table
+  address    (module)                   one reading of an IPv4/IPv6 address        Who, restriction lists
+```
+
+```nim
+import fylgia_utils                          # or: import protocols/intake/bounded
+
+const entryLimit = limit("entries", 1000)
+var c = bounded(count, entryLimit)             # count: a number out of someone's bytes
+if not c.ok: return refuse(c.err)              # "entries 65535 is outside 0 .. 1000"
+var E = boundedSeq[int](c.value)               # only a Bounded may size memory
+for i in c.value: E[i] = readEntry(A, i)
+```
+
+Run `nim c -r examples/intake_decoder.nim`. Otter's `door-check` (OUTSIDE NUMBER, OPEN DOOR,
+RE-READ, SECRET BRANCH, NO DEADLINE) reads the source of any repo for the places that skip them;
+the rules, the eight classes and the reasons are in `Nebel-DecentralizedDB/docs/attack_classes.md`.
+
+Moved here from Bifrost on 2026-11-19: `protocols/intake/address.nim` (the IPv4/IPv6 reader and
+`hostGroupKey`: an IPv6 /64 is ONE sender, `::ffff:a.b.c.d` is `a.b.c.d`).
+
 ## Layout
 
 The old `level1` / `level2` buckets have been removed. Shared modules now live

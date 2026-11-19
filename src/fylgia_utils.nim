@@ -20,6 +20,10 @@ import protocols/validation/limit_defaults
 import protocols/containers/circ_seq
 import protocols/math/vector_space
 import protocols/threads/auto_thread
+import protocols/intake/address
+import protocols/intake/bounded
+import protocols/intake/who
+import protocols/intake/admitted
 
 export byte_utils
 export base64_utils
@@ -35,3 +39,7 @@ export limit_defaults
 export circ_seq
 export vector_space
 export auto_thread
+export address
+export bounded
+export who
+export admitted
