@@ -1,6 +1,15 @@
 # Progress
 
-Commit Message: intake: Bounded, Who, Admitted and the address reader (moved from Bifrost); BORDERS and TODO
+Commit Message: intake has no Budget: the owner of a table counts it by scanning, Otter's NO DEADLINE finding covers the waits
+
+## 2026-11-20 `Budget` is not built
+
+Decision, with the reason: class 6 of Nebel's docs/attack_classes.md wanted a `Budget` type
+(ceiling + deadline). Read against Fjord's mail loop, the first user it was meant for, the
+loop already counts its conversations by scanning its own table (`liveCount`, `hostCount`),
+and every conversation carries its own clock. A type here would only wrap a comparison, which
+CONVENTIONS.md says not to do, and a stored count can drift from the table it counts. The waits
+are held by Otter's NO DEADLINE finding instead. The TODO item for it is removed.
 
 ## 2026-11-19 (evening) `src/protocols/intake`
 
