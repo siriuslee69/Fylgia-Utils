@@ -38,3 +38,10 @@ CONVENTIONS.md
 # submodules are folders without an extension, .gitmodules starts with a dot
 !submodules/*
 !.gitmodules
+
+# migration top-up 2026-11-20
+builds/
+nimcache*/
+*.trash
+.otter/
+.local/
