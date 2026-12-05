@@ -24,6 +24,8 @@
 ## Example: examples/intake_decoder.nim
 
 import runePragmas
+import ../containers/answer
+export answer
 
 type
   Limit* {.role: configurator.} = object
@@ -36,7 +38,6 @@ type
     ## A checked number. `n` is private on purpose.
     n: int
 
-  BoundedResult* = tuple[ok: bool, value: Bounded, err: string]
 
 proc limit*(name: string, most: int64, least: int64 = 0): Limit
     {.role: configurator.} =
@@ -50,7 +51,7 @@ proc refuseText(x: string, L: Limit): string {.role: helper.} =
   ## x: the number as text. L: the limit it broke.
   result = L.name & " " & x & " is outside " & $L.least & " .. " & $L.most
 
-proc bounded*[T: SomeInteger](x: T, L: Limit): BoundedResult
+proc bounded*[T: SomeInteger](x: T, L: Limit): Answer[Bounded]
     {.role: sanitizer.} =
   ## x: an outside number of any integer type. L: its limit. A negative number is
   ## refused, so an unsigned value cannot sneak in as a huge one or the other way.

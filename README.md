@@ -20,6 +20,11 @@ FIFO sequence for inboxes and queues. It supports `push`, `pop`, runtime
 capacity changes, and normal `queue[0]` array notation for logical reads
 without shifting stored values on every pop.
 
+`src/protocols/containers/answer.nim` provides `Answer[T]`: `{ok, value, err}`,
+what a routine hands back to its caller. Built with `answer(v)`,
+`refuse[T]("why")` or `passOn[T, U](other)`. A failed Answer never reads ok,
+even with an empty reason. It stays inside the program (no byte layout).
+
 ## ⟢ Auto threader 🧵
 
 `src/protocols/threads/auto_thread.nim` spreads independent work over

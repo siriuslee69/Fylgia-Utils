@@ -38,7 +38,7 @@ proc decodeEntries(A: openArray[byte]): tuple[ok: bool, E: seq[int],
   ## A: the datagram. The count is the stranger's number: it is checked
   ## BEFORE it sizes anything.
   var
-    c: BoundedResult = (false, default(Bounded), "")
+    c: Answer[Bounded] = default(Answer[Bounded])
   c = bounded(readU16(A, 0), entryLimit)
   if not c.ok:
     result.err = c.err

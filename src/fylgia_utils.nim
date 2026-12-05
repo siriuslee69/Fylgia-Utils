@@ -18,6 +18,7 @@ import protocols/text_query/ops
 import protocols/validation/text_profiles
 import protocols/validation/limit_defaults
 import protocols/containers/circ_seq
+import protocols/containers/answer
 import protocols/math/vector_space
 import protocols/threads/auto_thread
 import protocols/intake/address
@@ -37,6 +38,7 @@ export ops
 export text_profiles
 export limit_defaults
 export circ_seq
+export answer
 export vector_space
 export auto_thread
 export address

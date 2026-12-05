@@ -21,7 +21,7 @@ import runePragmas
 suite "bounded":
   var
     L: Limit = limit("chunks", 100, 1)
-    r: BoundedResult = (false, default(Bounded), "")
+    r: Answer[Bounded] = default(Answer[Bounded])
 
   # {.testKind: tkUnit, covers: "bounded".}
   test "a number inside the limit passes, both ends included":

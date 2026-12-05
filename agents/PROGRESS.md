@@ -1,6 +1,14 @@
 # Progress
 
-Commit Message: intake has no Budget: the owner of a table counts it by scanning, Otter's NO DEADLINE finding covers the waits
+Commit Message: Answer[T]: one shape for "did it work, and what came out"; bounded answers it
+
+## 2026-12-05 `Answer[T]` (containers/answer.nim)
+
+Why: Bifrost, Nebel and Geist each answer "did it work, and what came out" in their own shape
+(about 20 named result objects and 40 tuple shapes in Bifrost alone). One generic lives here,
+the lowest piece all three import. `bounded` now answers `Answer[Bounded]`; the old
+`BoundedResult` tuple is gone (no alias). Tests: test_answer (3), test_intake unchanged and green,
+examples/intake_decoder runs; `nimble test` 71 OK, 0 failed.
 
 ## 2026-11-20 `Budget` is not built
 
