@@ -88,7 +88,7 @@ type
     findings*: seq[SideFinding]
     digest*: string       ## from the hash hook; "" without one
 
-  HashHook* = proc(A: openArray[byte]): string {.closure.}
+  HashHook* = proc(A: openArray[byte]): string {.closure, gcsafe.}
     ## bytes -> a hex digest (Tyr-Crypto's SHA-256, for example)
 
 const
