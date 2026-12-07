@@ -100,6 +100,13 @@ type
     bytes*: int           ## how long the message is
     note*: string         ## "PNG file", "crc does not match", ...
 
+type
+  PixelListener* = proc(path: string; H: seq[StegoHit]) {.nimcall, gcsafe.}
+    ## told about every pixel scan that names its file (relay.nim fills it in)
+
+var
+  OnPixelScan*: PixelListener = nil
+
 const
   Magic = "ATSG"
   HeaderBytes = 4 + 1 + 1 + 4  ## magic, version, kind, length
@@ -341,10 +348,12 @@ proc guess(A: openArray[byte]; p: StegoPattern; msbFirst: bool): StegoHit
     result = StegoHit(pattern: p, msbFirst: msbFirst, container: scText, confidence: 50,
       bytes: run, text: safeText(A, 0, min(run, PreviewChars)))
 
-proc scanStego*(P: Pixels; key: string = ""): seq[StegoHit] {.role: orchestrator,
-    input: user.} =
+proc scanStego*(P: Pixels; key: string = ""; path: string = ""): seq[StegoHit]
+    {.role: orchestrator, input: user.} =
   ## P/key: every pattern (and, with a password, the keyed one) in both bit
   ## orders. -> what looks like a message, most certain first. Empty = clean.
+  ## path: the file the pixels came from; given, the result is also handed
+  ## to whoever listens (relay.nim -> Atlas-Titlebar's inspector).
   var
     patterns: seq[StegoPattern] = @ReadPatterns
     a: Answer[StegoHit]
@@ -365,3 +374,5 @@ proc scanStego*(P: Pixels; key: string = ""): seq[StegoHit] {.role: orchestrator
     while j > 0 and result[j].confidence > result[j - 1].confidence:
       swap(result[j], result[j - 1])
       dec j
+  {.gcsafe.}:
+    if path.len > 0 and not OnPixelScan.isNil: OnPixelScan(path, result)

@@ -195,6 +195,18 @@ a file (PNG, ZIP, PDF ...) and plain text from the first bit on. It is not encry
 and LSB data lives only in LOSSLESS files (PNG, BMP, lossless WebP); JPEG hiding tools
 (steghide, outguess) work in the JPEG's own numbers and are not read.
 
+**Def. H4 (relay).** Every scan that names its file is ALSO noted in one list per
+program (`protocols/hidden/relay.nim`, guarded by a lock: scans run on worker threads).
+Atlas-Titlebar reads it and shows an inspector in the title bar, so a program that reads
+files with Fylgia gets that view without drawing it. Importing `relay` switches it on
+(it fills the two listener hooks the scanners call); `scanStego` relays only when given
+`path = ...`.
+
+```text
+  scanSideStreams(path) ──┐
+  scanStego(P, path=path) ┴──▶ relay ──▶ relayVersion() moved? ──▶ relayEntries()
+```
+
 Tests: `evaluation/tests/test_hidden.nim` (clean, appended ZIP, program in a GIF,
 garbage and cut files, every pattern there and back, wrong password, damaged crc).
 

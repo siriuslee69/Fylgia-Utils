@@ -27,6 +27,7 @@ import protocols/intake/who
 import protocols/intake/admitted
 import protocols/hidden/sidestreams
 import protocols/hidden/stego
+import protocols/hidden/relay
 
 export byte_utils
 export base64_utils
@@ -49,3 +50,4 @@ export who
 export admitted
 export sidestreams
 export stego
+export relay

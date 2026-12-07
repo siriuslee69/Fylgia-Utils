@@ -91,6 +91,13 @@ type
   HashHook* = proc(A: openArray[byte]): string {.closure, gcsafe.}
     ## bytes -> a hex digest (Tyr-Crypto's SHA-256, for example)
 
+  SideListener* = proc(path: string; R: SideReport) {.nimcall, gcsafe.}
+    ## told about every finished scan (relay.nim fills it in; nil = nobody)
+
+var
+  OnSideReport*: SideListener = nil
+    ## relay.nim sets it once, before any scan; read by every scan after it
+
 const
   MaxScanBytes* = 256 * 1024 * 1024  ## a larger file is read up to here
   MaxFindings* = 64                   ## more are summed up in one finding
@@ -463,6 +470,8 @@ proc scanSideStreams*(path: string; hash: HashHook = nil;
   if not hash.isNil:
     try: r.digest = hash(A)
     except CatchableError: r.digest = ""
+  {.gcsafe.}:
+    if not OnSideReport.isNil: OnSideReport(path, r)
   result = answer(r)
 
 proc worst*(R: SideReport): SideLevel {.role: parser.} =

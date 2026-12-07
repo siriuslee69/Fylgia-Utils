@@ -4,7 +4,7 @@
 import std/[unittest, strutils]
 import runePragmas
 import protocols/containers/answer
-import protocols/hidden/[sidestreams, stego]
+import protocols/hidden/[sidestreams, stego, relay]
 
 proc bytesOf(s: string): seq[byte] {.role: helper.} =
   for c in s: result.add(byte(c))
@@ -130,3 +130,23 @@ suite "hidden messages":
     discard P.embed("secret", spLsbRgb)
     P.rgba[4 * 30] = P.rgba[4 * 30] xor 1
     check P.readAtlas(spLsbRgb).value.confidence < 100
+
+suite "relay":
+  # {.testKind: tkIntegration, covers: "noteSide, notePixels, relayEntries".}
+  test "a scan that names its file lands in the relay, once per file":
+    var
+      path: string = "build/test_relay.png"
+      before: int = relayVersion()
+      P: Pixels = noise(32, 32)
+      E: seq[RelayEntry]
+    relayClear()
+    writeFile(path, cast[string](tinyPng()))
+    discard scanSideStreams(path)
+    discard P.embed("hi", spLsbRgb)
+    discard scanStego(P, path = path)
+    discard scanStego(P)                       # no path: not relayed
+    E = relayEntries()
+    check relayVersion() > before
+    check E.len == 1 and E[0].path == path
+    check E[0].sideScanned and E[0].side.format == "PNG"
+    check E[0].hits.len == 1 and E[0].hits[0].text == "hi"
