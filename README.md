@@ -115,6 +115,89 @@ the rules, the eight classes and the reasons are in `Nebel-DecentralizedDB/docs/
 Moved here from Bifrost on 2026-11-19: `protocols/intake/address.nim` (the IPv4/IPv6 reader and
 `hostGroupKey`: an IPv6 /64 is ONE sender, `::ffff:a.b.c.d` is `a.b.c.d`).
 
+## ⟢ Hidden data: side streams and messages in pictures 🔍
+
+Every program that opens files a stranger made (a picture from the web, an attachment)
+can ask two questions with the same calls. Both live in `src/protocols/hidden/`.
+
+**Def. H1 (side stream).** Bytes that belong to a file but are not part of what it shows.
+A PNG ends with its IEND block; programs stop reading there, so bytes AFTER it are never
+seen. That is where people hide an archive or a program; the picture still opens.
+
+```text
+  cat.png
+  +--------+-------------------------+----------------------+
+  | 89 PNG | IHDR ... IDAT ... IEND  | PK 03 04 ... a ZIP   |  <- skTrailing, slWarn
+  +--------+-------------------------+----------------------+
+  0                          formatEnd                    size
+```
+
+```text
+  kind          what is looked at                                  level when found
+  ────────────  ─────────────────────────────────────────────────  ─────────────────────────
+  skTrailing    bytes after the end the format names (PNG, JPEG,   warn: a program/archive
+                GIF, WebP, BMP, PDF)                                notice: unknown bytes
+  skEmbedded    a program, archive or script signature inside       warn
+                the file (MZ+PE, ELF, ZIP, RAR, 7z, PDF, <script)
+  skMetadata    PNG tEXt/zTXt/iTXt, JPEG comments, large APPn       info (notice when large)
+  skXattr       Linux extended attributes (where it was             info
+                downloaded: user.xdg.origin.url)
+  skAltStream   Windows NTFS alternate data streams                 info / notice
+                ("Zone.Identifier" = came from the internet)
+```
+
+```nim
+import protocols/hidden/sidestreams
+var r = scanSideStreams("/tmp/cat.png", hash = sha256Hex)   # hash: any bytes -> hex proc
+if r.ok:
+  for f in r.value.findings: echo f.level, "  ", f.name, " at ", f.offset
+  echo r.value.digest        # a SHA-256 to look up on VirusTotal (later)
+```
+
+The hash is a hook because hashing is Tyr-Crypto's job (agents/BORDERS.md); pass
+`nil` for none. At most `MaxScanBytes` (256 MiB) of a file are read.
+
+**Def. H2 (hidden message, LSB).** The last bit of each colour number of a pixel changes
+the colour by 1 in 255; nobody sees it. Eight such bits are one byte of a message.
+**Def. H3 (pattern).** Which bits, in which order (rows or columns first, which colours,
+one or two bits, or a password-chosen walk). Tools differ, so a reader tries them all.
+
+```text
+  pattern          slots                              written by
+  ───────────────  ─────────────────────────────────  ─────────────────────────────
+  lsb-rgb          last bit of R, G, B, rows first    most LSB tools, zsteg b1,rgb
+  lsb-rgba         R, G, B and A                      tools that use alpha
+  lsb-red/-green/  one colour only                    stegano, zsteg b1,r / g / b
+    -blue
+  lsb2-rgb         last TWO bits of R, G, B           zsteg b2,rgb
+  lsb-rgb-columns  columns first                      zsteg ...,yx
+  lsb-keyed        every k-th slot from a start,      this library: needs the password
+                   both from a password                 to read
+```
+
+What we write is framed so a reader can check it (Def. 4 in `stego.nim`):
+
+```text
+  "ATSG"  version  kind  length (4, big end first)  message ...  crc32 (4)
+   4 B     1 B     1 B   4 B                         length B    4 B
+                   0 = message, 1 = watermark (an owner or author line)
+```
+
+```nim
+import protocols/hidden/stego
+var P = Pixels(w: 640, h: 480, rgba: pixels)       # 4 bytes a pixel, rows first
+discard P.embed("(c) me 2026", spLsbBlue, mkWatermark)
+for hit in scanStego(P): echo hit.pattern, " ", hit.container, " ", hit.text
+```
+
+`scanStego` also recognises what other tools leave: python stegano's `"12:hello..."`,
+a file (PNG, ZIP, PDF ...) and plain text from the first bit on. It is not encryption,
+and LSB data lives only in LOSSLESS files (PNG, BMP, lossless WebP); JPEG hiding tools
+(steghide, outguess) work in the JPEG's own numbers and are not read.
+
+Tests: `evaluation/tests/test_hidden.nim` (clean, appended ZIP, program in a GIF,
+garbage and cut files, every pattern there and back, wrong password, damaged crc).
+
 ## Layout
 
 The old `level1` / `level2` buckets have been removed. Shared modules now live

@@ -89,3 +89,19 @@ Notes:
 - Check: `nimble test` and `nimble runModuleTests` both pass (18 inline
   checks). Consumers of this library now need `Rune-Pragmas` on the path,
   which the submodule provides.
+
+## Session 2026-12-07: hidden data (side streams, messages in pictures)
+
+The user asked for side-stream detection for every file an app opens, as a Fylgia API
+used wherever third-party data is read, and for hidden-message reading and writing in
+pictures (several patterns, all scanned, one chosen for writing). Both are plain Nim,
+no window, so every program can call them; Atlas-ImageViewer is the first caller.
+
+- src/protocols/hidden/sidestreams.nim: scanSideStreams / scanBytes, format ends of PNG,
+  JPEG, GIF, WebP, BMP, PDF; signatures; xattrs (Linux) and NTFS streams (Windows);
+  the hash is a hook (hashing is Tyr's border).
+- src/protocols/hidden/stego.nim: 8 patterns, both bit orders, the ATSG container with
+  crc32, embed / writeRaw / readAtlas / scanStego.
+
+Verified (as run): evaluation/tests/test_hidden.nim 10 [OK]; `nim check --os:windows`
+of sidestreams.nim clean; the umbrella module compiles.

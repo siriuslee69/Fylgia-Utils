@@ -25,6 +25,8 @@ import protocols/intake/address
 import protocols/intake/bounded
 import protocols/intake/who
 import protocols/intake/admitted
+import protocols/hidden/sidestreams
+import protocols/hidden/stego
 
 export byte_utils
 export base64_utils
@@ -45,3 +47,5 @@ export address
 export bounded
 export who
 export admitted
+export sidestreams
+export stego
