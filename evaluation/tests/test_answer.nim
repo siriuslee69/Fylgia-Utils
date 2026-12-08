@@ -35,3 +35,24 @@ suite "answer":
       s: Answer[string] = passOn[string, Header](h)
     check not s.ok
     check s.err == "header too short"
+
+proc oldStyle(good: bool): tuple[ok: bool, bytes: seq[byte], err: string] =
+  ## A routine not yet changed to Answer.
+  if not good:
+    return (ok: false, bytes: @[], err: "bad")
+  result = (ok: true, bytes: @[1'u8, 2], err: "")
+
+suite "fromTuple":
+  # {.testKind: tkUnit, covers: "fromTuple".}
+  test "an (ok, X, err) tuple becomes an Answer with X as its value":
+    var
+      a: Answer[seq[byte]] = fromTuple(oldStyle(true))
+      b: Answer[seq[byte]] = fromTuple(oldStyle(false))
+    check a.ok and a.value == @[1'u8, 2] and a.err == ""
+    check not b.ok and b.err == "bad"
+
+  # {.testKind: tkUnit, covers: "fromTuple".}
+  test "an Answer passes through unchanged":
+    var
+      a: Answer[int] = fromTuple(answer(7))
+    check a.ok and a.value == 7

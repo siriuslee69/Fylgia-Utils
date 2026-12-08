@@ -23,8 +23,11 @@
 ##   refuse[T]("why")     false  default(T)  "why"
 ##   refuse[T]("")        false  default(T)  "refused without a reason"
 ##   passOn[T](other)     false  default(T)  other.err
+##   fromTuple(t)         t.ok   t[1]        t.err      (an old (ok, X, err) tuple)
 ##
 ## A failed Answer never reads ok, even with an empty reason.
+
+import std/typetraits
 
 import runePragmas
 
@@ -52,3 +55,17 @@ proc passOn*[T, U](a: Answer[U]): Answer[T] {.role: helper, inline.} =
   ##   var h: Answer[Header] = readHeader(A)
   ##   if not h.ok: return passOn[Shard, Header](h)
   result = refuse[T](a.err)
+
+proc fromTuple*[T: tuple](t: T): auto {.role: helper, inline.} =
+  ## t: an (ok, X, err) tuple handed back by a routine that was not yet
+  ## changed to Answer (often one in another repository). The same as an
+  ## Answer. X must be the middle field; ok and err are read by name.
+  ##   var k: Answer[seq[byte]] = fromTuple(parseKey(A))   # parseKey: tuple
+  static:
+    doAssert tupleLen(T) == 3, "fromTuple takes an (ok, X, err) tuple"
+  result = Answer[typeof(t[1])](ok: t.ok, value: t[1], err: t.err)
+
+proc fromTuple*[T](a: Answer[T]): Answer[T] {.role: helper, inline.} =
+  ## a: an Answer already. Unchanged: a caller that wrapped a tuple keeps
+  ## compiling once the routine it calls hands back an Answer itself.
+  result = a
