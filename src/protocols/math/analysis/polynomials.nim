@@ -79,7 +79,7 @@ when defined(test):
 
   suite "Polynomials":
     test "combines like terms and evaluates":
-      let poly = initPolynomial([
+      var poly = initPolynomial([
         x(3, 3),
         x(5, 3),
         x(-2, 1),
@@ -96,7 +96,7 @@ when defined(test):
       check evaluate(poly, 2) == 64
 
     test "derivative drops constants":
-      let derived = derivative(initPolynomial([x(2, 3), x(-4, 1), x(7, 0)]))
+      var derived = derivative(initPolynomial([x(2, 3), x(-4, 1), x(7, 0)]))
       check derived.len == 2
       check derived[0].coefficient == 6
       check derived[0].exponent == 2

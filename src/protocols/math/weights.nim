@@ -63,21 +63,21 @@ when defined(test):
                 cumulativeWeights = [0, 2, 5, 6, 10] # 0 <- first value needs to be 0 for loop-index reasons.  0+2 = 2, 2+3 = 5, 5+1 = 6, 6+4 = 10
                 randomValues = [4, 7, 8, 1, 2, 6]
                 testResult = [1,3,3,0,0,2]
-            let
+            var
                 weightMap = weights.weightMap()
             for i in 0 ..< cumulativeWeights.len:
-                let
+                var
                     a = weightMap[i]
                     b = cumulativeWeights[i]
                 check( a == b )
 
             for i in 0 ..< testResult.len:
-                let
+                var
                     a = testResult[i]
                     b = weightMap.mapValue(randomValues[i])
                 check (a == b)
 
         test "mapValue returns -1 outside covered ranges":
-            let wm = weightMap([2, 3, 1])
+            var wm = weightMap([2, 3, 1])
             check wm.mapValue(0) == -1
             check wm.mapValue(7) == -1

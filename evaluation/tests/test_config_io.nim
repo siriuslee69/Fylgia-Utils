@@ -14,8 +14,8 @@ proc tempConfigPath(name: string): string {.role: helper.} =
 suite "Fylgia config io":
   test "TOML parser handles nested tables and array tables":
     var
-      raw: string
-      node: JsonNode
+      raw: string = ""
+      node: JsonNode = default(JsonNode)
     raw = """
 title = "demo"
 
@@ -41,9 +41,9 @@ alias = "B"
   test "TOML render roundtrips nested object arrays":
     var
       node: JsonNode = newJObject()
-      rendered: string
-      reparsed: JsonNode
-      owner: JsonNode
+      rendered: string = ""
+      reparsed: JsonNode = default(JsonNode)
+      owner: JsonNode = default(JsonNode)
     node["profileId"] = %"default"
     node["owners"] = newJArray()
     owner = newJObject()
@@ -65,7 +65,7 @@ alias = "B"
     var
       p: string = tempConfigPath("fylgia_config_io_test.toml")
       node: JsonNode = %* {"mode": "toml", "retry": 3}
-      loaded: JsonNode
+      loaded: JsonNode = default(JsonNode)
     if fileExists(p):
       removeFile(p)
     writeConfigNode(p, node)

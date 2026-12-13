@@ -35,5 +35,5 @@ when defined(test):
 
     suite "dirs":
         test "collects files":
-            let paths = getAllFilesWithEnding(getCurrentDir(), ".nim")
+            var paths = getAllFilesWithEnding(getCurrentDir(), ".nim")
             check(paths.len >= 0)

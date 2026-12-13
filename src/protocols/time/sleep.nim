@@ -16,8 +16,8 @@ proc sleepMono*(milsecs: int): void {.role: other.} =
 
 template takeTime*(body: untyped): int64 =
     var
-        b: MonoTime
-        c: int64
+        b: MonoTime = default(MonoTime)
+        c: int64 = 0
         a: MonoTime = getMonoTime()
     body
     b = getMonoTime()
@@ -34,10 +34,10 @@ template takeTimes*(n: int64, body: untyped): seq[int64] =
     times
 
 template takeTimeAverage*(n: int64, body: untyped): int64 =
-    let
+    var
         T:seq[int64] = n.takeTimes(body)
     var
-        a: int64
+        a: int64 = 0
         i: int64 = 0
         sum: int64 = 0
     while i < n:
@@ -49,18 +49,18 @@ when defined(test):
 
     import std/unittest, ../debugging/checks
     suite "takeTime":
-        let k = takeTime: discard 5+10*100
+        var k = takeTime: discard 5+10*100
         echo $k
-        let K = 5.takeTimes: discard 5+10*100
+        var K = 5.takeTimes: discard 5+10*100
         echo $K
-        let a = 10.takeTimeAverage: echo "Mep map"
+        var a = 10.takeTimeAverage: echo "Mep map"
         echo a
 
     suite "sleep":
         test "sleep + benchmark vs std/os":
             const sleeptime = 1000 #milseconds
 
-            var q: int64
+            var q: int64 = 0
             q = takeTime(sleepMono(sleepTime)) - (sleeptime * 1_000_000)
             echo "custom: " & $q
             check(q <= 2_000 )

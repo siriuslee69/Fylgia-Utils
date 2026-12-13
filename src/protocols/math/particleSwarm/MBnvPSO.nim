@@ -196,7 +196,7 @@ when defined(test):
             swarm.addGlobalBest(0b1111_0000'u16)
             swarm.addIndividual(0b0000_1111'u16)
 
-            let before = swarm.individuals[0].currentSolution
+            var before = swarm.individuals[0].currentSolution
             swarm.update()
 
             check swarm.individuals.len == 1

@@ -7,7 +7,7 @@ import ../../src/protocols/math/weights
 
 suite "polynomials":
   test "normalizes like terms and differentiates":
-    let poly = initPolynomial([
+    var poly = initPolynomial([
       x(3, 3),
       x(5, 3),
       x(-2, 1),
@@ -23,7 +23,7 @@ suite "polynomials":
     check poly[2].coefficient == 4
     check poly[2].exponent == 0
 
-    let derived = derivative(poly)
+    var derived = derivative(poly)
     check derived.len == 2
     check derived[0].coefficient == 24
     check derived[0].exponent == 2
@@ -34,7 +34,7 @@ suite "polynomials":
 
 suite "weights":
   test "maps cumulative ranges and rejects out-of-range values":
-    let wm = weightMap([2, 3, 1, 4])
+    var wm = weightMap([2, 3, 1, 4])
     check wm == @[0, 2, 5, 6, 10]
     check mapValue(wm, 2) == 0
     check mapValue(wm, 5) == 1
@@ -63,7 +63,7 @@ suite "particle swarm":
     swarm.addGlobalBest(0b1111_0000'u16)
     swarm.addIndividual(0b0000_1111'u16)
 
-    let before = swarm.individuals[0].currentSolution
+    var before = swarm.individuals[0].currentSolution
     swarm.update()
 
     check swarm.individuals.len == 1

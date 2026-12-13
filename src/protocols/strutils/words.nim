@@ -15,7 +15,7 @@ when defined(test):
 
     suite "strutils":
         test "toWords":
-            let
+            var
                 a = "somebody once told me . the world is gonna roll me - + ".toWords()
                 b = @["somebody", "once", "told", "me", ".", "the", "world", "is", "gonna", "roll", "me", "-", "+"]
             echoCheck(a, b)

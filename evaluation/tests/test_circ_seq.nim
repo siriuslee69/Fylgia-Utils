@@ -11,7 +11,7 @@ import ../../src/fylgia_utils
 suite "CircSeq":
   test "push and index preserve logical order":
     var
-      q: CircSeq[int]
+      q: CircSeq[int] = default(CircSeq[int])
     q = initCircSeq[int](3)
     q.push(10)
     q.push(11)
@@ -24,7 +24,7 @@ suite "CircSeq":
 
   test "pop is FIFO and wrap keeps array notation stable":
     var
-      q: CircSeq[int]
+      q: CircSeq[int] = default(CircSeq[int])
       v: int = 0
     q = initCircSeq[int](3)
     q.push(1)
@@ -46,7 +46,7 @@ suite "CircSeq":
 
   test "growth preserves logical order":
     var
-      q: CircSeq[int]
+      q: CircSeq[int] = default(CircSeq[int])
       v: int = 0
     q = initCircSeq[int](2)
     q.push(1)
@@ -63,7 +63,7 @@ suite "CircSeq":
 
   test "tryPush does not grow":
     var
-      q: CircSeq[int]
+      q: CircSeq[int] = default(CircSeq[int])
     q = initCircSeq[int](1)
     check q.tryPush(7)
     check not q.tryPush(8)
