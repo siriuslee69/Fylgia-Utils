@@ -1,6 +1,20 @@
 # Progress
 
-Commit Message: Answer[T]: one shape for "did it work, and what came out"; bounded answers it
+Commit Message: io/le_bytes and io/cli_words: the helpers Bifrost, Geist and Nebel each had their own copy of
+
+## 2026-12-13 `le_bytes`, `cli_words`
+
+```text
+  io/le_bytes    numbers, texts, hex and sized fields as bytes. Was written out in
+                 Bifrost (byte_codec), Geist (boxframe, format), Nebel (le_bytes) and
+                 here (byte_utils, which now hands on this module)
+  io/cli_words   Command[P] + commandAt, secretFrom (password file), typedOrAsked.
+                 Was written out in Geist and twice in Nebel
+```
+
+Every `take...` refuses what reaches past the end. `unhex` also refuses `_` and `0x`, which
+parseHexInt lets through. Tests: test_le_bytes (5). test_hidden did not compile (a missing
+import path): fixed. `nimble test` exit 0.
 
 ## 2026-12-05 `Answer[T]` (containers/answer.nim)
 

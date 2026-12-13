@@ -4,12 +4,9 @@ What is still to do in this repo. Rules: Agent-Conventions/WORKFLOW.md, section 
 An item that is done is removed here and named in PROGRESS.md.
 
 
-- [ ] Little-endian byte reading and writing is written again in Geist, Nebel and Bifrost.
-  why: six copies of one length check; a fix in one (a read past the end) does not reach the others.
-  start: otter-repo-graph kinds Bifrost-ExchangeProtocols Nebel-DecentralizedDB Geist-Database Fylgia-Utils | sed -n '/^TWINS/,/^ANSWER/p'
-    (Geist format.nim addU32/addU64, boxframe.nim getLE/putLE; Nebel le_bytes.nim takeLE/addLE;
-    Bifrost byte_codec.nim readText, bfx2/reader.nim, archive/level2/letters.nim)
-  done when: TWINS ACROSS lists none of them.
+- [ ] Otter's report for this repo is not worked off: 19 hand-made answer shapes (text_query/ops, intake/address), 24 nested places (io/config_io, math/vector_space), 10 routines without a role, 13 public routines nobody calls, `VectorSpace.scaled` never read, no Installation section in the README.
+  why: every other repo imports this one; what is hard to read here is hard to read everywhere.
+  start: ../Otter-RepoEvaluation/tools/agent_hooks/otter-gate.sh --force .
+  done when: the gate prints no finding.
   needs: nobody
-  plan: one reader/writer here (a cursor that refuses a read past the end, put/take for u8..u64),
-    then each repo imports it and its copy goes, bottom first: Geist, Bifrost, Nebel.
+  plan: `otter-repo-graph fix answers . --write` first, then the callers in Bifrost, Geist and Nebel on their next pin; then the nesting in config_io.

@@ -3,8 +3,8 @@
 ## messages written by us and by other tools' patterns.
 import std/[unittest, strutils]
 import runePragmas
-import protocols/containers/answer
-import protocols/hidden/[sidestreams, stego, relay]
+import ../../src/protocols/containers/answer
+import ../../src/protocols/hidden/[sidestreams, stego, relay]
 
 proc bytesOf(s: string): seq[byte] {.role: helper.} =
   for c in s: result.add(byte(c))

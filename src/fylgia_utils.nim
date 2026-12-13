@@ -7,6 +7,7 @@
 const FylgiaUtilsVersion* = "0.1.0"
 
 import protocols/io/byte_utils
+import protocols/io/cli_words
 import protocols/io/base64_utils
 import protocols/io/config_io
 import protocols/io/json_utils
@@ -30,6 +31,7 @@ import protocols/hidden/stego
 import protocols/hidden/relay
 
 export byte_utils
+export cli_words
 export base64_utils
 export config_io
 export json_utils
