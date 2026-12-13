@@ -37,7 +37,7 @@ const
   MaxEntries* = 256
 
 var
-  RelayLock: Lock
+  RelayLock: Lock = default(Lock)
   Entries {.guard: RelayLock.}: seq[RelayEntry] = @[]
   Version {.guard: RelayLock.}: int = 0
 

@@ -356,7 +356,7 @@ proc scanStego*(P: Pixels; key: string = ""; path: string = ""): seq[StegoHit]
   ## to whoever listens (relay.nim -> Atlas-Titlebar's inspector).
   var
     patterns: seq[StegoPattern] = @ReadPatterns
-    a: Answer[StegoHit]
+    a: Answer[StegoHit] = default(Answer[StegoHit])
     g: StegoHit = StegoHit()
     j: int = 0
   result = @[]

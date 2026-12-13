@@ -1,5 +1,27 @@
 # Fylgia Utils
 
+## Installation
+
+A library: nothing runs by itself. NixOS and Windows 11 are the same. Checked with Nim 2.4.
+
+```sh
+git submodule add https://github.com/siriuslee69/fylgia-utils submodules/Fylgia-Utils
+git submodule add https://github.com/siriuslee69/Rune-Pragmas submodules/Rune-Pragmas
+```
+
+```nim
+# config.nims of your program
+switch("path", thisDir() & "/submodules/Fylgia-Utils/src")
+switch("path", thisDir() & "/submodules/Rune-Pragmas/meta")
+
+# your program: import only the module you use
+import protocols/containers/answer
+```
+
+To work on Fylgia itself: clone it and run `nimble test`.
+
+## What is in it
+
 This repo is meant to be a collection of some code I often use and want to have access to.
 
 It also contains reusable parsers and small query helpers that are intended to

@@ -39,7 +39,7 @@ suite "side streams":
     var
       A: seq[byte] = tinyPng()
       at: int = A.len
-      R: SideReport
+      R: SideReport = default(SideReport)
     A.add(bytesOf("PK\x03\x04secret.txt...."))
     R = scanBytes(A)
     check R.worst() == slWarn
@@ -79,7 +79,7 @@ suite "side streams":
   test "a file on disk is read, hashed by the hook, and a missing one refused":
     var
       path: string = "build/test_hidden.png"
-      r: Answer[SideReport]
+      r: Answer[SideReport] = default(Answer[SideReport])
     writeFile(path, cast[string](tinyPng()))
     r = scanSideStreams(path, proc(A: openArray[byte]): string = "len" & $A.len)
     check r.ok and r.value.digest == "len" & $tinyPng().len
@@ -88,7 +88,7 @@ suite "side streams":
 suite "hidden messages":
   # {.testKind: tkUnit, covers: "embed, readAtlas".}
   test "every pattern carries a message there and back, crc checked":
-    var P: Pixels
+    var P: Pixels = default(Pixels)
     for p in StegoPattern:
       P = noise(40, 30)
       check P.embed("hello there", p, key = "pw").ok
@@ -138,7 +138,7 @@ suite "relay":
       path: string = "build/test_relay.png"
       before: int = relayVersion()
       P: Pixels = noise(32, 32)
-      E: seq[RelayEntry]
+      E: seq[RelayEntry] = @[]
     relayClear()
     writeFile(path, cast[string](tinyPng()))
     discard scanSideStreams(path)
