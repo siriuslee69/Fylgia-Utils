@@ -17,3 +17,10 @@ An item that is done is removed here and named in PROGRESS.md.
   done when: one helper lives in this repo (a small module, e.g. src/fylgia_utils/hex_digits.nim) and both callers import it on their next pin
   needs: nobody
   plan: add the helper here with a test for every digit, both cases, and a non-hex byte; the two repos switch to it in their own commits (no copy is kept).
+
+- [ ] The TOML reader (`parseTomlNode`, src/protocols/io/config_io.nim, through `splitTomlKeyValue` -> `strip`) raises IndexDefect on text that is not UTF-8.
+  why: Geist's `parseDoc` catches only ordinary errors (CatchableError), so the defect escapes into the program that reads a stranger's file. Gaia-UIKit now refuses non-UTF-8 text before the reader (look.nim), but every other reader of TOML is exposed.
+  start: `parseTomlNode("60\xff=B#[ 8s\n2\xff\x00Ec")` raises IndexDefect "index -1 not in 0 .. 2" (checked 2026-12-19 in Gaia-UIKit's nix shell; `dark = true\nseed = "\xff"\n` does not raise)
+  done when: parseTomlNode returns an error (never raises) for every byte string, and a test feeds it random bytes including 0x80-0xFF
+  needs: nobody
+  plan: check `validateUtf8` first inside parseTomlNode and return the error; then a random-bytes test. Callers in Geist, Gaia-UIKit and Gaia-Settings need no change after the pin.
