@@ -5,6 +5,12 @@ if dirExists(thisDir() & "/../Rune-Pragmas/meta"):
 elif dirExists(thisDir() & "/submodules/Rune-Pragmas/meta"):
   switch("path", thisDir() & "/submodules/Rune-Pragmas/meta")
 
+# Var-Invariants: needs, gives, keeps (sibling clone first, submodule second).
+if dirExists(thisDir() & "/../Var-Invariants/src"):
+  switch("path", thisDir() & "/../Var-Invariants/src")
+elif dirExists(thisDir() & "/submodules/Var-Invariants/src"):
+  switch("path", thisDir() & "/submodules/Var-Invariants/src")
+
 ## Build presets: configs/default.toml, plus configs/<name>.toml with -d:preset=<name>.
 when fileExists(thisDir() & "/../Nimble-Tasks/src/preset.nims"):
   include "../Nimble-Tasks/src/preset.nims"

@@ -31,3 +31,10 @@ An item that is done is removed here and named in PROGRESS.md.
   done when: Wald-GitForge and Gaia-UIKit import it, and dup-check shows no ELSEWHERE line for it.
   needs: nobody
   plan: add the helper to a small module here with a test for every digit and for the non-digits around them; then each repo drops its copy and imports this one.
+
+- [ ] Gaia-LockScreen and Gaia-SystemUI still carry their own copy of `nowParts` (the clock as five numbers).
+  why: two copies of one clock routine drift apart; the Gaia copies and `partsOf` must agree on the weekday form (0 = Sunday).
+  start: grep -rn "proc nowParts" /mnt/temp/CodingMain/Gaia-LockScreen/src /mnt/temp/CodingMain/Gaia-SystemUI/src /mnt/temp/CodingMain/Gaia-Launcher/src
+  done when: no Gaia-* repo defines `nowParts`; each one has the line `import protocols/time/time_utils` (or the Fylgia path it already uses) and calls `nowParts()` from it
+  needs: nobody
+  plan: Phase 2 of the Gaia shared-copy move, in each Gaia repo's own commit: delete the local proc, keep the import. Phase 2 needs the Fylgia-Utils pin moved to the commit that adds it.

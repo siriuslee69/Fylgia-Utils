@@ -47,6 +47,10 @@ what a routine hands back to its caller. Built with `answer(v)`,
 `refuse[T]("why")` or `passOn[T, U](other)`. A failed Answer never reads ok,
 even with an empty reason. It stays inside the program (no byte layout).
 
+`src/protocols/time/time_utils.nim` provides `nowParts()`: the local clock as
+`(hour, minute, wday, month, day)`, with `wday` 0 = Sunday. `partsOf(t)` gives the
+same five numbers for any fixed time. Example: `examples/now_parts.nim`.
+
 ## ⟢ Auto threader 🧵
 
 `src/protocols/threads/auto_thread.nim` spreads independent work over

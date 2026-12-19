@@ -1,5 +1,30 @@
 # Progress
 
+## Next step (for whoever continues)
+
+Phase 2 of the Gaia shared-copy move: Gaia-LockScreen and Gaia-SystemUI (and the copy in
+Gaia-Launcher, if any) switch from their own `nowParts` to
+`import protocols/time/time_utils` (see agents/TODO.md). Nothing else is open here.
+
+Commit Message: Fylgia-Utils: nowParts and partsOf (local clock as five numbers), Var-Invariants submodule, tests
+
+## 2026-12-19 `nowParts` (Gaia phase 1)
+
+Why: Gaia-LockScreen and Gaia-SystemUI each had the same clock-to-numbers routine.
+Now `time_utils` has it: `partsOf(t)` is the pure part (fixed time in, numbers out);
+`nowParts()` reads the local clock. Same field names as the Gaia copies, so the swap
+is one import line.
+
+- `partsOf` promises its ranges with `givesRun` (Var-Invariants; checked at run time).
+- Var-Invariants is a submodule now (`submodules/Var-Invariants`, pinned at c1014b0,
+  pushed to origin/nightly). config.nims puts it on the path, sibling clone first.
+- Tests: test_time_parts (6). All 13 test files under evaluation/tests pass, run one by one.
+- Example: examples/now_parts.nim.
+- Not tested: a DateTime with a broken field (ContractDefect path). std/times keeps its
+  fields private, so a test cannot build one; a day that does not exist is refused first.
+
+## Earlier
+
 Commit Message: io/le_bytes and io/cli_words: the helpers Bifrost, Geist and Nebel each had their own copy of
 
 ## 2026-12-13 `le_bytes`, `cli_words`

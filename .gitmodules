@@ -5,3 +5,7 @@
 [submodule "submodules/Rune-Pragmas"]
 	path = submodules/Rune-Pragmas
 	url = https://github.com/siriuslee69/Rune-Pragmas.git
+[submodule "submodules/Var-Invariants"]
+	path = submodules/Var-Invariants
+	url = https://github.com/siriuslee69/Var-Invariants.git
+	branch = nightly
