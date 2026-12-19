@@ -24,3 +24,10 @@ An item that is done is removed here and named in PROGRESS.md.
   done when: parseTomlNode returns an error (never raises) for every byte string, and a test feeds it random bytes including 0x80-0xFF
   needs: nobody
   plan: check `validateUtf8` first inside parseTomlNode and return the error; then a random-bytes test. Callers in Geist, Gaia-UIKit and Gaia-Settings need no change after the pin.
+
+- [ ] Add one shared hexDigitValue(c: char): int (its value, -1 when c is not a hex digit).
+  why: Wald-GitForge (src/server/httpmsg.nim, hexVal) and Gaia-UIKit (src/gaia_uikit/color/hct.nim, hexDigitValue) each write it out, and two copies drift apart.
+  start: /mnt/temp/CodingMain/Otter-RepoEvaluation/tools/agent_hooks/dup-check.sh --workspace .
+  done when: Wald-GitForge and Gaia-UIKit import it, and dup-check shows no ELSEWHERE line for it.
+  needs: nobody
+  plan: add the helper to a small module here with a test for every digit and for the non-digits around them; then each repo drops its copy and imports this one.
