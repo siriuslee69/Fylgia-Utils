@@ -4,7 +4,8 @@
 # | Parse/render JSON and TOML config root nodes.  |
 # ==================================================
 
-import std/[json, os, parsejson, sets, streams, strutils, unicode]
+import std/[json, os, parsejson, sets, streams, strutils]
+from std/unicode import Rune, toUTF8   # NOT `import unicode`: its `strip` raises IndexDefect on malformed UTF-8
 import runePragmas
 
 type

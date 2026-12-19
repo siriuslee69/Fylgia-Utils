@@ -122,3 +122,14 @@ c = "\U0001F33F"
       discard parseTomlNode("a = \"\\u00g1\"\n")
     expect ValueError:
       discard parseTomlNode("a = \"\\uD800\"\n")
+
+  # {.testKind: tkRegression, covers: "parseTomlNode", pins: "unicode.strip raised IndexDefect on malformed UTF-8 (config files with random bytes)".}
+  test "TOML parser never raises anything but ValueError on bytes that are not UTF-8":
+    var
+      bad: seq[string] = @["a = 1\n\xff\xfe\xc3\x28 = 2\n", "\xc3", "[\xe2\x82]\n", "x = \xf0\x9f\n\xc3\n",
+        "\xff", "  \xc3  \n", "k = [\xff, \xfe]\n"]
+    for s in bad:
+      try:
+        discard parseTomlNode(s)
+      except ValueError:
+        discard
