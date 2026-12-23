@@ -6,7 +6,13 @@ Phase 2 of the Gaia shared-copy move: Gaia-LockScreen and Gaia-SystemUI (and the
 Gaia-Launcher, if any) switch from their own `nowParts` to
 `import protocols/time/time_utils` (see agents/TODO.md). Nothing else is open here.
 
-Commit Message: Fylgia-Utils: nowParts and partsOf (local clock as five numbers), Var-Invariants submodule, tests
+Commit Message: answer: Outcome, failed, orReturn, orRaise (one short way to hand a failure upwards)
+
+## 2026-12-23 `answer`: one short way to hand a failure upwards
+
+Why: Nebel, Geist and Bifrost hold about 1200 hand-written exits
+(`if not got.ok: return refuse[T](got.err)`). `orReturn` is that in one word.
+Four templates, no macro. Tests: test_answer (12).
 
 ## 2026-12-19 `nowParts` (Gaia phase 1)
 

@@ -42,10 +42,38 @@ FIFO sequence for inboxes and queues. It supports `push`, `pop`, runtime
 capacity changes, and normal `queue[0]` array notation for logical reads
 without shifting stored values on every pop.
 
-`src/protocols/containers/answer.nim` provides `Answer[T]`: `{ok, value, err}`,
-what a routine hands back to its caller. Built with `answer(v)`,
-`refuse[T]("why")` or `passOn[T, U](other)`. A failed Answer never reads ok,
-even with an empty reason. It stays inside the program (no byte layout).
+`src/protocols/containers/answer.nim` says whether a routine worked. It stays inside
+the program (no byte layout).
+
+```text
+  type        fields             for a routine that
+  ----------  -----------------  --------------------------------
+  Answer[T]   ok, value, err     hands something back
+  Outcome     ok, err            only works, or does not
+
+  word                      what it does
+  ------------------------  ---------------------------------------------------
+  answer(v), succeeded()    it worked
+  return failed("why")      it did not (any result with ok and err)
+  x = f().orReturn          the value; or this routine ends here, failed for
+  f().orReturn("head: ")      f's reason ("head: " in front of it)
+  x = f().orRaise(IOError)  the value; or the reason as an exception
+```
+
+```nim
+proc loadShard(path: string): Answer[Shard] =
+  var
+    A: seq[byte] = @[]
+  A = readFileBytes(path).orReturn
+  checkSize(A).orReturn("the shard: ")
+  if A[0] != 7:
+    return failed("not a shard")
+  result = answer(Shard(body: A))
+```
+
+`failed` and `orReturn` hand back a fresh result: what was in `result` is dropped. A
+failure never reads ok, even with an empty reason. Otter's `fix exits` turns the
+hand-written form into these words.
 
 `src/protocols/time/time_utils.nim` provides `nowParts()`: the local clock as
 `(hour, minute, wday, month, day)`, with `wday` 0 = Sunday. `partsOf(t)` gives the
