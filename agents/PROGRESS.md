@@ -12,7 +12,8 @@ Commit Message: answer: Outcome, failed, orReturn, orRaise (one short way to han
 
 Why: Nebel, Geist and Bifrost hold about 1200 hand-written exits
 (`if not got.ok: return refuse[T](got.err)`). `orReturn` is that in one word.
-Four templates, no macro. Tests: test_answer (12).
+Four templates, no macro. `failedIf(text)` turns a noted problem
+("" = none) into an Outcome. Tests: test_answer (13).
 
 ## 2026-12-19 `nowParts` (Gaia phase 1)
 
