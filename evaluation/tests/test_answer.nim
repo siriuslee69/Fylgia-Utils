@@ -145,6 +145,11 @@ suite "failed, orReturn, orRaise":
     check not passed().ok
     check passed().err == "refused without a reason"
 
+  # {.testKind: tkUnit, covers: "failedIf".}
+  test "a noted problem becomes a failure, no problem a success":
+    check failedIf("disk full") == (false, "disk full")
+    check failedIf("") == succeeded()
+
   # {.testKind: tkEdgeCase, covers: "orReturn".}
   test "the call behind orReturn runs once":
     calls = 0
