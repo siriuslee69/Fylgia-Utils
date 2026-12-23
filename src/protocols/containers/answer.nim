@@ -87,6 +87,14 @@ template failed*(why: string): untyped =
   ## why: the reason. This routine's own result, failed: `return failed("too short")`.
   failureOf(typeof(result), why)
 
+proc failedIf*(why: string): Outcome {.role: helper, inline.} =
+  ## why: a problem somebody noted, "" when there was none. For a text kept in a
+  ## state (`box.err`); a routine that checks something hands back an Outcome itself.
+  if why.len == 0:
+    result = succeeded()
+  else:
+    result = (false, why)
+
 proc refuse*[T](why: string): Answer[T] {.role: helper, inline.} =
   ## why: the reason. A failed Answer[T], for a place that is not the routine's
   ## result (there `failed` needs no type): `var a: Answer[int] = refuse[int]("not asked")`
