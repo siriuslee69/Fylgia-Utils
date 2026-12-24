@@ -6,7 +6,13 @@ Phase 2 of the Gaia shared-copy move: Gaia-LockScreen and Gaia-SystemUI (and the
 Gaia-Launcher, if any) switch from their own `nowParts` to
 `import protocols/time/time_utils` (see agents/TODO.md). Nothing else is open here.
 
-Commit Message: answer: Outcome, failed, orReturn, orRaise (one short way to hand a failure upwards)
+Commit Message: crc32: a module of its own, eight bytes per step
+
+## 2026-12-24 `math/crc32`
+
+Why: `crc32` stood inside `hidden/stego.nim` and took one bit per step. Verdandi-VersionControl
+sums every object of a git pack. Now a module with tables, and `before` to go on from an earlier
+sum. `stego` imports it and still exports it, so no caller changes.
 
 ## 2026-12-23 `answer`: one short way to hand a failure upwards
 

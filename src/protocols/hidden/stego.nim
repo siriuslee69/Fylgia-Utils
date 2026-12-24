@@ -61,6 +61,8 @@
 
 import std/strutils
 import runePragmas
+import ../math/crc32
+export crc32
 import ../containers/answer
 
 type
@@ -230,15 +232,6 @@ proc writeRaw*(P: var Pixels; p: StegoPattern; A: openArray[byte]; key: string =
     shift = per - 1 - bit mod per
     P.rgba[at] = (P.rgba[at] and not byte(1 shl shift)) or byte(int(b) shl shift)
     inc bit
-
-proc crc32*(A: openArray[byte]): uint32 {.role: math.} =
-  ## A: bytes -> the CRC-32 of zip and PNG (a check sum, not a secret).
-  result = 0xFFFFFFFF'u32
-  for x in A:
-    result = result xor uint32(x)
-    for k in 0 .. 7:
-      result = (if (result and 1) != 0: (result shr 1) xor 0xEDB88320'u32 else: result shr 1)
-  result = not result
 
 proc safeText(A: openArray[byte]; first, count: int): string {.role: sanitizer.} =
   ## The message as text a label can show: control bytes become "·".
