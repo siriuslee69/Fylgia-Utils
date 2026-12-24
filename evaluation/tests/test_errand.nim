@@ -3,10 +3,27 @@
 # | -> threads are used again, nobody waits who must not     |
 # ============================================================
 
-import std/[asyncdispatch, monotimes, os, strutils, times, unittest]
+import std/[asyncdispatch, atomics, monotimes, os, strutils, times, unittest]
 import runePragmas
 import ../../src/protocols/containers/answer
 import ../../src/protocols/threads/[auto_thread, errand, errand_async]
+
+type
+  Tally = object
+    ## now/peak: jobs at work, and the most there ever were. done: finished ones.
+    now, peak, done: Atomic[int]
+
+proc countOne(p: pointer, i: int) {.nimcall, gcsafe, role: actor.} =
+  ## p: a Tally. i: not looked at.
+  var
+    T = cast[ptr Tally](p)
+    n: int = T.now.fetchAdd(1) + 1
+    top: int = T.peak.load()
+  while n > top and not T.peak.compareExchange(top, n):
+    discard
+  sleep(1)
+  discard T.now.fetchAdd(-1)
+  discard T.done.fetchAdd(1)
 
 proc residentMb(): int {.role: dataFetcher.} =
   ## How much memory this program holds; 0 where the system does not say.
@@ -141,3 +158,13 @@ suite "awayFromLoop":
         check (await f).value == 1
       check (await awayFromLoop("x", refuses)).err == "no x"
     waitFor(many())
+
+suite "a call with a limit of its own":
+  # {.testKind: tkEdgeCase, covers: "runIndexed".}
+  test "no more jobs at once than the call allows, and every job is done":
+    var
+      T: Tally = Tally()
+      E: seq[string] = runIndexed(60, countOne, addr T, most = 3)
+    check E.len == 60
+    check T.done.load() == 60
+    check T.peak.load() <= 3

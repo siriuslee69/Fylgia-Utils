@@ -48,7 +48,7 @@ type
     ## p: what the caller handed over. i: the number of the job.
 
   JobBoard {.role: truthState, expectedCount: [0, 64], lifeCycle: lcJob.} = object
-    ## Def. 1. It lives in the caller's own routine; `next1` makes the list of boards
+    ## Def. 1. It lives in the caller's own routine; `below` makes the list of boards
     ## that still want hands. seats: helpers that may still sit down. seated: those
     ## working on it now.
     run: JobRun
@@ -57,7 +57,7 @@ type
     next: Atomic[int]
     errors: ptr UncheckedArray[string]
     seats, seated: int
-    next1: ptr JobBoard
+    below: ptr JobBoard
 
 var
   limitNow: Atomic[int] = default(Atomic[int])
@@ -129,7 +129,7 @@ when not fylgiaSerial:
       return nil
     result = boards
     while result != nil and result.seats == 0:
-      result = result.next1
+      result = result.below
 
   proc sitDown(): ptr JobBoard {.role: actor, tag: "threads".} =
     ## Sleeps until a board has a seat, and takes it.
@@ -183,7 +183,7 @@ when not fylgiaSerial:
     acquire(gate)
     hire(min(threadLimit() - 1, busy + seats))
     B.seats = seats
-    B.next1 = boards
+    B.below = boards
     boards = B
     for i in 0 ..< seats:
       signal(wake)
@@ -195,8 +195,8 @@ when not fylgiaSerial:
       at: ptr ptr JobBoard = addr boards
     acquire(gate)
     while at[] != B:
-      at = addr at[].next1
-    at[] = B.next1
+      at = addr at[].below
+    at[] = B.below
     while B.seated > 0:
       wait(left, gate)
     release(gate)
@@ -210,13 +210,14 @@ else:
   proc crewSize*(): int {.role: parser, tag: "threads".} =
     result = 0
 
-proc runIndexed*(n: int, run: JobRun, arg: pointer): seq[string] {.
+proc runIndexed*(n: int, run: JobRun, arg: pointer, most: int = crewMax): seq[string] {.
     role: orchestrator, tag: "threads".} =
   ## n: how many jobs   run: called once per job number, with `arg`.
+  ## most: no more threads than this on THIS call, for jobs that each hold much memory.
   ## The error of every job, by number; "" for a job that went fine.
   var
     board: JobBoard = JobBoard(run: run, arg: arg, n: n)
-    seats: int = min(n, threadLimit()) - 1
+    seats: int = min(min(n, most), threadLimit()) - 1
   result = newSeq[string](max(0, n))
   if n <= 0:
     return
