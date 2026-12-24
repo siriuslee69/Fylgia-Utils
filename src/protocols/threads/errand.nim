@@ -81,7 +81,7 @@ when not fylgiaSerial:
     first, last: ptr Slip = nil
     waiting: int = 0
     idle: int = 0
-    runners: array[runnerMax, Thread[void]]
+    runners: array[runnerMax, Thread[void]] = default(array[runnerMax, Thread[void]])
     hired: int = 0
 
   initLock(gate)

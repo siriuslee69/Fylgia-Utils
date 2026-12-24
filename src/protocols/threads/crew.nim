@@ -114,7 +114,7 @@ when not fylgiaSerial:
     left: Cond = default(Cond)
       ## a helper got up from a board
     boards: ptr JobBoard = nil
-    helpers: array[crewMax, Thread[void]]
+    helpers: array[crewMax, Thread[void]] = default(array[crewMax, Thread[void]])
     hired: int = 0
     busy: int = 0
       ## helpers seated at any board
