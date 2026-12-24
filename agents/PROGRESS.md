@@ -6,7 +6,15 @@ Phase 2 of the Gaia shared-copy move: Gaia-LockScreen and Gaia-SystemUI (and the
 Gaia-Launcher, if any) switch from their own `nowParts` to
 `import protocols/time/time_utils` (see agents/TODO.md). Nothing else is open here.
 
-Commit Message: crc32: a module of its own, eight bytes per step
+Commit Message: threads: a crew that stays, errands, await
+
+## 2026-12-24 `threads`: crew, errand, errand_async
+
+Why: every `parallelMap` started and ended up to 31 threads (290 microseconds before any
+work). Now helpers stay (33). And there was no shared way to take ONE long job off a
+thread that must not wait; Geist, Nebel and Atlas each had their own. No separate repo:
+threads are in this charter already, and a second engine would mean a second budget.
+Looked into and NOT true: that the old engine leaked. Both level off at the same memory.
 
 ## 2026-12-24 `math/crc32`
 
@@ -38,7 +46,15 @@ is one import line.
 
 ## Earlier
 
-Commit Message: io/le_bytes and io/cli_words: the helpers Bifrost, Geist and Nebel each had their own copy of
+Commit Message: threads: a crew that stays, errands, await
+
+## 2026-12-24 `threads`: crew, errand, errand_async
+
+Why: every `parallelMap` started and ended up to 31 threads (290 microseconds before any
+work). Now helpers stay (33). And there was no shared way to take ONE long job off a
+thread that must not wait; Geist, Nebel and Atlas each had their own. No separate repo:
+threads are in this charter already, and a second engine would mean a second budget.
+Looked into and NOT true: that the old engine leaked. Both level off at the same memory.
 
 ## 2026-12-13 `le_bytes`, `cli_words`
 

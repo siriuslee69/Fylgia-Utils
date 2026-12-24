@@ -103,14 +103,20 @@ together:                                             # each line at once
   report.secrets = secretsOf(dir, files)
 ```
 
-Def. 1: the *budget* is how many threads may work at once, the calling
-thread included. Every call shares it, so nested calls cannot multiply:
+Def. 1: the *budget* is how many threads may work at once. Every call shares it, so
+nested calls cannot multiply.
+
+Def. 2: the *crew* (`crew.nim`) is the set of helper threads. They are started at the
+first use and then sleep between calls. The calling thread always works too:
 
 ```
-budget 8 ── together (3 lines)    takes 2 extra  -> 5 left
-            └─ parallelMap         takes up to 5  -> 0 left
-               └─ parallelMap      takes 0, runs on the thread it is on
+caller        hangs up a board of numbered jobs, takes numbers itself ... goes on
+helper 1      wakes, takes numbers ................................. sleeps again
+helper 2      wakes, takes numbers ................................. sleeps again
 ```
+
+A call costs about 33 microseconds before any work is done (290 when each call started
+its own threads; 64 jobs, 32 cores, 2026-12-24).
 
 ```
 setting              effect
@@ -134,6 +140,43 @@ inside `together`).
 spread over 32 threads fail with `Bad file descriptor` or hang for good.
 `execCmdShared(command)` gives the same answer and lets one program
 through at a time; the work around it stays parallel.
+
+
+## ⟢ Errands: the thread that must not wait 🐦
+
+Def. 3: an *errand* (`threads/errand.nim`) is ONE long job on another thread, with its
+own copy of what it needs (the *bag*). `parallelMap` waits until all is done; an errand
+lets the caller go on.
+
+```nim
+import protocols/threads/errand
+
+proc load(path: var string): int = readFile(path).len
+
+var e = startErrand("big.bin", load)   # comes back at once
+while not e.isOver:                    # never waits
+  drawWindow()
+var got = e.finish()                   # Answer[int]; an error stands in got.err
+```
+
+In a program built on `asyncdispatch` (one thread that serves everybody in turn), use
+`threads/errand_async.nim`; the others are served while the job runs:
+
+```nim
+var got = await awayFromLoop("big.bin", load)
+```
+
+```
+I have ...                                          I use
+--------------------------------------------------  ----------------------------
+many small jobs, and I wait for all of them         parallelMap, parallelRange
+two or three different calls, and I wait            together:
+one long job, and this thread must go on            startErrand
+one long job, inside an async program               await awayFromLoop
+```
+
+⚠ Nothing in the bag may be a `ref` that the caller still uses. An errand that is dropped
+is waited for; at most 64 run at once, the rest stand in line. Example: `examples/errands.nim`.
 
 ## ⟢ Intake: what a stranger sent, after it was checked 🚪
 

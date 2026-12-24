@@ -11,25 +11,16 @@
 #     a = slowOne(x)
 #     b = slowTwo(y)
 #
-# Def. 1: a *worker* is one thread taking jobs off a shared counter.
-# The calling thread is always a worker too, so nothing sits idle
-# waiting:
+# The engine underneath is the crew (crew.nim): helper threads that are
+# started once and used again. The calling thread always works too, so
+# nothing sits idle waiting, and a slow job never holds up the quick ones
+# behind it.
 #
-#     counter: 0 1 2 3 4 5 6 7 ...       <- one number per job
-#               ▲   ▲     ▲
-#     caller ───┘   │     │              each worker takes the next
-#     worker 1 ─────┘     │              free number, runs that job,
-#     worker 2 ───────────┘              and comes back for more
+# One long job that you do NOT want to wait for is an errand (errand.nim).
 #
-# A slow job therefore never holds up the quick ones behind it.
-#
-# Def. 2: the *budget* is how many threads may work at once, the
-# caller included. It is shared by every call, so a `together` whose
-# lines each call `parallelMap` does not start cores x cores threads:
-#
-#     budget 8 ── together (3 lines)   takes 2 extra  -> 5 left
-#                 └─ parallelMap        takes up to 5  -> 0 left
-#                    └─ parallelMap     takes 0, runs on its own thread
+# Def. 1: the *budget* is how many threads may work at once. It is shared
+# by every call, so a `together` whose lines each call `parallelMap` does
+# not start cores x cores threads:
 #
 #     FYLGIA_THREADS=4    caps the budget at 4 (read once)
 #     FYLGIA_THREADS=1    everything runs one job after another
@@ -55,25 +46,15 @@
 # runs, and the first failure is raised again on the calling thread as
 # a `ThreadJobError` naming the job.
 
-import std/[atomics, locks, macros, os, osproc, strutils]
+import std/[locks, macros, osproc, strutils]
 import runePragmas
+import ./crew
 
-const
-  fylgiaSerial*: bool = defined(fylgiaNoThreads) or
-    not compileOption("threads")
-    ## true -> no thread is ever started; every job runs on the caller.
+export crew
 
 type
   ThreadJobError* = object of CatchableError
     ## A job raised. The message names the job and repeats its error.
-
-  JobBoard {.role: truthState.} = object
-    ## The counter every worker takes its next job from.
-    run: proc(p: pointer, i: int) {.nimcall, gcsafe.}
-    arg: pointer
-    n: int
-    next: Atomic[int]
-    errors: ptr UncheckedArray[string]
 
   MapJob[T, R] {.role: preparedData.} = object
     ## parallelMap: where the items are, where the answers go.
@@ -92,103 +73,11 @@ type
     name*: string
     run*: proc() {.closure.}
 
-when fylgiaSerial:
-  type WorkerList = seq[int]
-    ## no threads in this build; the list stays empty
-else:
-  type WorkerList = seq[Thread[ptr JobBoard]]
-    ## the extra threads one call started
-
 var
-  limitNow: Atomic[int] = default(Atomic[int])
-    ## the budget; 0 until it is first read
-  busyNow: Atomic[int] = default(Atomic[int])
-    ## extra threads alive right now, the callers not counted
   processGate: Lock = default(Lock)
     ## held while an outside program runs; see `execCmdShared`
 
 initLock(processGate)
-
-# ---- the budget ------------------------------------------------------
-
-proc setThreadLimit*(n: int) {.role: configurator, tag: "threads".} =
-  ## n: how many threads may work at once, the caller included.
-  ## Below 1 counts as 1, which runs everything one after another.
-  limitNow.store(max(1, n))
-
-proc threadLimit*(): int {.role: configurator, tag: "threads".} =
-  ## The budget: FYLGIA_THREADS when set, else one per processor core.
-  var
-    t: int = limitNow.load()
-  result = t
-  if t > 0:
-    return
-  t = countProcessors()
-  if existsEnv("FYLGIA_THREADS"):
-    t = parseInt(getEnv("FYLGIA_THREADS").strip())
-  setThreadLimit(t)
-  result = limitNow.load()
-
-proc reserve(k: int): int {.role: actor, tag: "threads".} =
-  ## k: how many extra threads the caller would like.
-  ## How many it may start; the rest of its jobs it runs itself.
-  var
-    busy: int = busyNow.load()
-    got: int = 0
-  result = 0
-  while k > 0:
-    got = clamp(threadLimit() - 1 - busy, 0, k)
-    if busyNow.compareExchange(busy, busy + got):
-      result = got
-      return
-
-proc release(k: int) {.role: actor, tag: "threads".} =
-  ## k: threads that have finished and are handed back.
-  busyNow -= k
-
-# ---- the engine ------------------------------------------------------
-
-proc runOne(B: ptr JobBoard, i: int) {.role: actor, tag: "threads".} =
-  ## B: the board   i: the job to run. A failure is written into the
-  ## job's own slot, so two failing jobs never write the same place.
-  try:
-    B.run(B.arg, i)
-  except Exception as e:
-    B.errors[i] = e.msg
-
-proc work(B: ptr JobBoard) {.thread, role: actor, tag: "threads".} =
-  ## B: the board. Takes the next free number until none is left.
-  var
-    i: int = B.next.fetchAdd(1)
-  while i < B.n:
-    runOne(B, i)
-    i = B.next.fetchAdd(1)
-
-proc runIndexed*(n: int, run: proc(p: pointer, i: int) {.nimcall, gcsafe.},
-    arg: pointer): seq[string] {.role: orchestrator, tag: "threads".} =
-  ## n: how many jobs   run: called once per job number, with `arg`.
-  ## The error of every job, by number; "" for a job that went fine.
-  ## The three ways in at the top of this file are built on this one.
-  var
-    board: JobBoard = JobBoard(run: run, arg: arg, n: n)
-    workers: WorkerList = @[]
-    extra: int = 0
-    k: int = 0
-  result = newSeq[string](n)
-  if n == 0:
-    return
-  board.errors = cast[ptr UncheckedArray[string]](addr result[0])
-  board.next.store(0)
-  when not fylgiaSerial:
-    extra = reserve(n - 1)
-    workers.setLen(extra)
-    while k < extra:
-      createThread(workers[k], work, addr board)
-      k = k + 1
-  work(addr board)
-  when not fylgiaSerial:
-    joinThreads(workers)
-    release(extra)
 
 proc raiseFirst(E: seq[string], N: seq[string]) {.role: actor,
     tag: "threads".} =
